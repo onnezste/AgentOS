@@ -1,1 +1,122 @@
-pub struct ModuleReady;
+use crate::messages::Task;
+use anyhow::Result;
+use sqlx::{sqlite::SqlitePoolOptions, Row, SqlitePool};
+use uuid::Uuid;
+
+#[derive(Clone)]
+pub struct RuntimeStore {
+    pool: SqlitePool,
+}
+
+impl RuntimeStore {
+    pub async fn connect(database_url: &str) -> Result<Self> {
+        let pool = SqlitePoolOptions::new()
+            .max_connections(5)
+            .connect(database_url)
+            .await?;
+
+        Ok(Self { pool })
+    }
+
+    pub async fn initialize(&self) -> Result<()> {
+        sqlx::query(
+            r#"
+            CREATE TABLE IF NOT EXISTS tasks (
+                id TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                status TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+            "#,
+        )
+        .execute(&self.pool)
+        .await?;
+
+        sqlx::query(
+            r#"
+            CREATE TABLE IF NOT EXISTS proposals (
+                id TEXT PRIMARY KEY,
+                title TEXT NOT NULL,
+                target_area TEXT NOT NULL,
+                risk_level TEXT NOT NULL,
+                requires_user_approval INTEGER NOT NULL,
+                evidence TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )
+            "#,
+        )
+        .execute(&self.pool)
+        .await?;
+
+        sqlx::query(
+            r#"
+            CREATE TABLE IF NOT EXISTS events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                kind TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            "#,
+        )
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn insert_task(&self, task: &Task) -> Result<()> {
+        sqlx::query(
+            r#"
+            INSERT INTO tasks (id, kind, status, payload, created_at, updated_at)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+            "#,
+        )
+        .bind(task.id.to_string())
+        .bind(&task.kind)
+        .bind(serde_json::to_string(&task.status)?)
+        .bind(serde_json::to_string(&task.payload)?)
+        .bind(task.created_at.to_rfc3339())
+        .bind(task.updated_at.to_rfc3339())
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn get_task(&self, id: Uuid) -> Result<Option<Task>> {
+        let row = sqlx::query(
+            r#"
+            SELECT id, kind, status, payload, created_at, updated_at
+            FROM tasks
+            WHERE id = ?1
+            "#,
+        )
+        .bind(id.to_string())
+        .fetch_optional(&self.pool)
+        .await?;
+
+        let Some(row) = row else {
+            return Ok(None);
+        };
+
+        let created_at = chrono::DateTime::parse_from_rfc3339(
+            row.get::<String, _>("created_at").as_str(),
+        )?
+        .with_timezone(&chrono::Utc);
+        let updated_at = chrono::DateTime::parse_from_rfc3339(
+            row.get::<String, _>("updated_at").as_str(),
+        )?
+        .with_timezone(&chrono::Utc);
+
+        Ok(Some(Task {
+            id: Uuid::parse_str(row.get::<String, _>("id").as_str())?,
+            kind: row.get("kind"),
+            status: serde_json::from_str(row.get::<String, _>("status").as_str())?,
+            payload: serde_json::from_str(row.get::<String, _>("payload").as_str())?,
+            created_at,
+            updated_at,
+        }))
+    }
+}
