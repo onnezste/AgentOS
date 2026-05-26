@@ -11,7 +11,11 @@ pub struct RuntimeStore {
 impl RuntimeStore {
     pub async fn connect(database_url: &str) -> Result<Self> {
         let pool = SqlitePoolOptions::new()
-            .max_connections(5)
+            .max_connections(if is_in_memory_database_url(database_url) {
+                1
+            } else {
+                5
+            })
             .connect(database_url)
             .await?;
 
@@ -24,7 +28,7 @@ impl RuntimeStore {
             CREATE TABLE IF NOT EXISTS tasks (
                 id TEXT PRIMARY KEY,
                 kind TEXT NOT NULL,
-                status TEXT NOT NULL,
+                status_json TEXT NOT NULL,
                 payload TEXT NOT NULL,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL
@@ -69,7 +73,7 @@ impl RuntimeStore {
     pub async fn insert_task(&self, task: &Task) -> Result<()> {
         sqlx::query(
             r#"
-            INSERT INTO tasks (id, kind, status, payload, created_at, updated_at)
+            INSERT INTO tasks (id, kind, status_json, payload, created_at, updated_at)
             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
             "#,
         )
@@ -88,7 +92,7 @@ impl RuntimeStore {
     pub async fn get_task(&self, id: Uuid) -> Result<Option<Task>> {
         let row = sqlx::query(
             r#"
-            SELECT id, kind, status, payload, created_at, updated_at
+            SELECT id, kind, status_json, payload, created_at, updated_at
             FROM tasks
             WHERE id = ?1
             "#,
@@ -113,10 +117,14 @@ impl RuntimeStore {
         Ok(Some(Task {
             id: Uuid::parse_str(row.get::<String, _>("id").as_str())?,
             kind: row.get("kind"),
-            status: serde_json::from_str(row.get::<String, _>("status").as_str())?,
+            status: serde_json::from_str(row.get::<String, _>("status_json").as_str())?,
             payload: serde_json::from_str(row.get::<String, _>("payload").as_str())?,
             created_at,
             updated_at,
         }))
     }
+}
+
+fn is_in_memory_database_url(database_url: &str) -> bool {
+    database_url == "sqlite::memory:" || database_url.starts_with("sqlite::memory:?")
 }
