@@ -1,4 +1,4 @@
-use crate::messages::RiskLevel;
+use crate::messages::{requires_user_approval, RiskLevel};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApprovalDecision {
@@ -11,18 +11,10 @@ pub struct PolicyEngine;
 
 impl PolicyEngine {
     pub fn decide(&self, target_area: &str, risk_level: RiskLevel) -> ApprovalDecision {
-        if risk_level == RiskLevel::High || is_high_risk_area(target_area) {
+        if requires_user_approval(target_area, risk_level) {
             ApprovalDecision::RequireUserApproval
         } else {
             ApprovalDecision::AutoApply
         }
     }
-}
-
-fn is_high_risk_area(target_area: &str) -> bool {
-    target_area.starts_with("core")
-        || target_area.starts_with("recovery")
-        || target_area.contains("policy")
-        || target_area.contains("credentials")
-        || target_area.contains("permissions")
 }

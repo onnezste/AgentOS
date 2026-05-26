@@ -33,3 +33,15 @@ fn low_risk_proposal_does_not_require_user_approval() {
 
     assert!(!proposal.requires_user_approval);
 }
+
+#[test]
+fn low_risk_core_runtime_proposal_requires_user_approval() {
+    let proposal = Proposal::new(
+        "Tune runtime loop",
+        "core/runtime",
+        RiskLevel::Low,
+        json!({ "reason": "runtime behavior change" }),
+    );
+
+    assert!(proposal.requires_user_approval);
+}

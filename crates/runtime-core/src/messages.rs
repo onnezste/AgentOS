@@ -63,14 +63,28 @@ impl Proposal {
         risk_level: RiskLevel,
         evidence: Value,
     ) -> Self {
+        let target_area = target_area.into();
+
         Self {
             id: Uuid::new_v4(),
             title: title.into(),
-            target_area: target_area.into(),
+            requires_user_approval: requires_user_approval(target_area.as_str(), risk_level),
+            target_area,
             risk_level,
             evidence,
-            requires_user_approval: risk_level == RiskLevel::High,
             created_at: Utc::now(),
         }
     }
+}
+
+pub(crate) fn requires_user_approval(target_area: &str, risk_level: RiskLevel) -> bool {
+    risk_level == RiskLevel::High || is_sensitive_target_area(target_area)
+}
+
+pub(crate) fn is_sensitive_target_area(target_area: &str) -> bool {
+    target_area.starts_with("core")
+        || target_area.starts_with("recovery")
+        || target_area.contains("policy")
+        || target_area.contains("credentials")
+        || target_area.contains("permissions")
 }
