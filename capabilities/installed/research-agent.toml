@@ -1,0 +1,12 @@
+[capability]
+id = "agent.research"
+kind = "worker"
+version = "0.1.0"
+risk_level = "low"
+entrypoint = "workers/research_agent/main.py"
+
+[permissions]
+filesystem = ["proposals/**", "state/**"]
+network = true
+shell = false
+models = ["deepseek", "ollama"]
