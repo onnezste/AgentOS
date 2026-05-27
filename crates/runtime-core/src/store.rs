@@ -1,4 +1,4 @@
-use crate::messages::Task;
+use crate::messages::{Proposal, Task};
 use anyhow::Result;
 use sqlx::{sqlite::SqlitePoolOptions, Row, SqlitePool};
 use uuid::Uuid;
@@ -121,6 +121,56 @@ impl RuntimeStore {
             payload: serde_json::from_str(row.get::<String, _>("payload").as_str())?,
             created_at,
             updated_at,
+        }))
+    }
+
+    pub async fn insert_proposal(&self, proposal: &Proposal) -> Result<()> {
+        sqlx::query(
+            r#"
+            INSERT INTO proposals (id, title, target_area, risk_level, requires_user_approval, evidence, created_at)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+            "#,
+        )
+        .bind(proposal.id.to_string())
+        .bind(&proposal.title)
+        .bind(&proposal.target_area)
+        .bind(serde_json::to_string(&proposal.risk_level)?)
+        .bind(i64::from(proposal.requires_user_approval))
+        .bind(serde_json::to_string(&proposal.evidence)?)
+        .bind(proposal.created_at.to_rfc3339())
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn get_proposal(&self, id: Uuid) -> Result<Option<Proposal>> {
+        let row = sqlx::query(
+            r#"
+            SELECT id, title, target_area, risk_level, requires_user_approval, evidence, created_at
+            FROM proposals
+            WHERE id = ?1
+            "#,
+        )
+        .bind(id.to_string())
+        .fetch_optional(&self.pool)
+        .await?;
+
+        let Some(row) = row else {
+            return Ok(None);
+        };
+
+        Ok(Some(Proposal {
+            id: Uuid::parse_str(row.get::<String, _>("id").as_str())?,
+            title: row.get("title"),
+            target_area: row.get("target_area"),
+            risk_level: serde_json::from_str(row.get::<String, _>("risk_level").as_str())?,
+            requires_user_approval: row.get::<i64, _>("requires_user_approval") != 0,
+            evidence: serde_json::from_str(row.get::<String, _>("evidence").as_str())?,
+            created_at: chrono::DateTime::parse_from_rfc3339(
+                row.get::<String, _>("created_at").as_str(),
+            )?
+            .with_timezone(&chrono::Utc),
         }))
     }
 }
