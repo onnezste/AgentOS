@@ -42,12 +42,11 @@ python3 -m pytest -q
 Actual result on this machine:
 
 ```text
-/Applications/Xcode.app/Contents/Developer/usr/bin/python3: No module named pytest
+..                                                                       [100%]
+2 passed in 0.01s
 ```
 
-Pytest could not be executed because it is not installed in the current environment.
-
-Fallback verification using the Python standard library:
+Additional verification using the Python standard library:
 
 ```bash
 python3 -m unittest tests.python.test_worker_protocol
