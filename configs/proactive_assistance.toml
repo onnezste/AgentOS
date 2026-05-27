@@ -1,0 +1,16 @@
+[proactive_assistance]
+default_channel = "inbox"
+digest_schedule = "daily"
+immediate_alert_min_score = 0.85
+quiet_hours = ["23:00-08:00"]
+
+[proactive_assistance.signals]
+workspace_activity = true
+runtime_task_logs = true
+runtime_conversation = true
+active_window_title = false
+screen_understanding = false
+browser_history = false
+clipboard = false
+calendar = false
+messages = false

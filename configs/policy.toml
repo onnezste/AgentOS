@@ -1,0 +1,5 @@
+[risk]
+auto_apply_low_risk = true
+require_approval_for_core = true
+require_approval_for_recovery = true
+require_approval_for_permission_expansion = true
