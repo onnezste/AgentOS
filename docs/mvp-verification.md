@@ -8,13 +8,30 @@ This file records the verification commands for the first self-evolving agent ru
 cargo test
 ```
 
-Actual result on this machine:
+Actual result:
 
 ```text
-zsh:1: command not found: cargo
+test result: ok
+capabilities_test: 1 passed
+evolution_test: 1 passed
+experiments_test: 1 passed
+messages_test: 4 passed
+model_gateway_test: 1 passed
+policy_test: 3 passed
+proactive_test: 3 passed
+recovery_test: 2 passed
+smoke: 1 passed
+store_test: 1 passed
+supervisor_test: 1 passed
 ```
 
-Rust tests could not be executed because the Rust toolchain is not available in the current environment.
+## Formatting
+
+```bash
+cargo fmt --check
+```
+
+Actual result: passed.
 
 ## Python
 
@@ -66,13 +83,13 @@ cargo run -p agentctl -- proposals list
 cargo run -p agentctl -- mode research scheduled
 ```
 
-Actual result on this machine:
+Actual results:
 
 ```text
-zsh:1: command not found: cargo
+self-evolving-agent-runtime
+proposal listing will use the runtime store
+research mode set request: scheduled
 ```
-
-The CLI could not be executed because the Rust toolchain is not available in the current environment.
 
 ## Static Checks
 

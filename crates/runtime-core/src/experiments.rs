@@ -31,7 +31,10 @@ impl ExperimentManager {
             "proposal_id": proposal_id,
             "status": "created"
         });
-        std::fs::write(path.join("report.json"), serde_json::to_vec_pretty(&report)?)?;
+        std::fs::write(
+            path.join("report.json"),
+            serde_json::to_vec_pretty(&report)?,
+        )?;
         Ok(Experiment { id, path })
     }
 }

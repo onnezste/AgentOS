@@ -1,6 +1,7 @@
 use anyhow::{anyhow, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::path::{Path, PathBuf};
 use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
@@ -36,6 +37,7 @@ impl WorkerSupervisor {
         entrypoint: &str,
         request: WorkerRequest,
     ) -> Result<WorkerResponse> {
+        let entrypoint = resolve_entrypoint(entrypoint)?;
         let mut child = Command::new(&self.python_bin)
             .arg(entrypoint)
             .stdin(std::process::Stdio::piped())
@@ -68,4 +70,32 @@ impl WorkerSupervisor {
             .ok_or_else(|| anyhow!("worker returned no output"))?;
         Ok(serde_json::from_str(first_line)?)
     }
+}
+
+fn resolve_entrypoint(entrypoint: &str) -> Result<PathBuf> {
+    let path = Path::new(entrypoint);
+    if path.is_absolute() {
+        return Ok(path.to_path_buf());
+    }
+
+    if let Some(found) = find_relative_to_ancestors(&std::env::current_dir()?, path) {
+        return Ok(found);
+    }
+
+    let manifest_dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if let Some(found) = find_relative_to_ancestors(manifest_dir, path) {
+        return Ok(found);
+    }
+
+    Err(anyhow!("worker entrypoint not found: {entrypoint}"))
+}
+
+fn find_relative_to_ancestors(start: &Path, relative: &Path) -> Option<PathBuf> {
+    for ancestor in start.ancestors() {
+        let candidate = ancestor.join(relative);
+        if candidate.exists() {
+            return Some(candidate);
+        }
+    }
+    None
 }

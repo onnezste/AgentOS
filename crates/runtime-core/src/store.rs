@@ -105,14 +105,12 @@ impl RuntimeStore {
             return Ok(None);
         };
 
-        let created_at = chrono::DateTime::parse_from_rfc3339(
-            row.get::<String, _>("created_at").as_str(),
-        )?
-        .with_timezone(&chrono::Utc);
-        let updated_at = chrono::DateTime::parse_from_rfc3339(
-            row.get::<String, _>("updated_at").as_str(),
-        )?
-        .with_timezone(&chrono::Utc);
+        let created_at =
+            chrono::DateTime::parse_from_rfc3339(row.get::<String, _>("created_at").as_str())?
+                .with_timezone(&chrono::Utc);
+        let updated_at =
+            chrono::DateTime::parse_from_rfc3339(row.get::<String, _>("updated_at").as_str())?
+                .with_timezone(&chrono::Utc);
 
         Ok(Some(Task {
             id: Uuid::parse_str(row.get::<String, _>("id").as_str())?,

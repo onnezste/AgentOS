@@ -28,11 +28,9 @@ impl EvolutionManager {
             .await?;
 
         if !response.success {
-            return Err(anyhow!(
-                response
-                    .error
-                    .unwrap_or_else(|| "research worker failed".to_string())
-            ));
+            return Err(anyhow!(response
+                .error
+                .unwrap_or_else(|| "research worker failed".to_string())));
         }
 
         let proposal_json = &response.payload["proposal"];
@@ -42,7 +40,9 @@ impl EvolutionManager {
             _ => RiskLevel::High,
         };
         let proposal = Proposal::new(
-            proposal_json["title"].as_str().unwrap_or("Untitled proposal"),
+            proposal_json["title"]
+                .as_str()
+                .unwrap_or("Untitled proposal"),
             proposal_json["target_area"].as_str().unwrap_or("unknown"),
             risk_level,
             proposal_json["evidence"].clone(),
