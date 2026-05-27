@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposal",
+  "type": "object",
+  "required": [
+    "title",
+    "target_area",
+    "risk_level",
+    "evidence"
+  ],
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "target_area": {
+      "type": "string"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "evidence": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,66 +1,49 @@
 # MVP Verification
 
-This file records the verification commands for the first self-evolving agent runtime MVP.
+This file records verification for the self-evolving agent runtime.
 
 ## Rust
 
 ```bash
 cargo test
-```
-
-Actual result:
-
-```text
-test result: ok
-capabilities_test: 1 passed
-evolution_test: 1 passed
-experiments_test: 1 passed
-messages_test: 4 passed
-model_gateway_test: 1 passed
-policy_test: 3 passed
-proactive_test: 3 passed
-recovery_test: 2 passed
-smoke: 1 passed
-store_test: 1 passed
-supervisor_test: 1 passed
-```
-
-## Formatting
-
-```bash
 cargo fmt --check
 ```
 
-Actual result: passed.
+Expected: all Rust integration tests pass (store queue, runtime loop, tool gateway, config, evolution, supervisor, etc.).
 
 ## Python
 
 ```bash
 python3 -m pytest -q
-```
-
-Actual result on this machine:
-
-```text
-..                                                                       [100%]
-2 passed in 0.01s
-```
-
-Additional verification using the Python standard library:
-
-```bash
 python3 -m unittest tests.python.test_worker_protocol
 ```
 
-Actual result:
+Expected: all Python tests pass.
 
-```text
-..
-----------------------------------------------------------------------
-Ran 2 tests in 0.000s
+## Runtime Loop
 
-OK
+```bash
+cargo run -p agentctl -- task enqueue-shortfall --reason "manual check"
+cargo run -p agentctl -- runtime once
+cargo run -p agentctl -- proposals list
+cargo run -p agentctl -- status
 ```
+
+Expected:
+
+- Task is queued and processed through proposal/experiment/test/review/apply chain.
+- At least one proposal appears in SQLite.
+- Low-risk proposals reach `applied` status automatically when tests pass.
+
+## Daemon Lifecycle
+
+```bash
+cargo run -p agentctl -- start
+cargo run -p agentctl -- status
+cargo run -p agentctl -- stop
+```
+
+Expected: runtime reports `running` while started, then `stopped` after stop.
 
 ## Research Worker
 
@@ -68,32 +51,4 @@ OK
 printf '{"task_id":"task-1","kind":"research.shortfall","payload":{"reason":"manual check"}}\n' | python3 workers/research_agent/main.py
 ```
 
-Actual result:
-
-```json
-{"task_id":"task-1","success":true,"payload":{"proposal":{"title":"Investigate shortfall: manual check","target_area":"workers/research_agent","risk_level":"low","evidence":{"reason":"manual check"}}},"error":null}
-```
-
-## CLI
-
-```bash
-cargo run -p agentctl -- status
-cargo run -p agentctl -- proposals list
-cargo run -p agentctl -- mode research scheduled
-```
-
-Actual results:
-
-```text
-self-evolving-agent-runtime
-proposal listing will use the runtime store
-research mode set request: scheduled
-```
-
-## Static Checks
-
-```bash
-git diff --check
-```
-
-Actual result: passed with no whitespace errors.
+Expected: JSON response with `success: true` and a low-risk proposal payload.

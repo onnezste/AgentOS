@@ -20,6 +20,17 @@ pub enum RiskLevel {
     High,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ProposalStatus {
+    Pending,
+    Approved,
+    Verifying,
+    Rejected,
+    Applied,
+    Failed,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Task {
     pub id: Uuid,
@@ -53,7 +64,9 @@ pub struct Proposal {
     pub risk_level: RiskLevel,
     pub evidence: Value,
     pub requires_user_approval: bool,
+    pub status: ProposalStatus,
     pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
 }
 
 impl Proposal {
@@ -64,6 +77,7 @@ impl Proposal {
         evidence: Value,
     ) -> Self {
         let target_area = target_area.into();
+        let now = Utc::now();
 
         Self {
             id: Uuid::new_v4(),
@@ -72,7 +86,9 @@ impl Proposal {
             target_area,
             risk_level,
             evidence,
-            created_at: Utc::now(),
+            status: ProposalStatus::Pending,
+            created_at: now,
+            updated_at: now,
         }
     }
 }

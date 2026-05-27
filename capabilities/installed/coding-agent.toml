@@ -1,0 +1,12 @@
+[capability]
+id = "agent.coding"
+kind = "worker"
+version = "0.1.0"
+risk_level = "low"
+entrypoint = "workers/coding_agent/main.py"
+
+[permissions]
+filesystem = ["state/**", "proposals/**"]
+network = false
+shell = false
+models = ["deepseek", "ollama", "openai"]

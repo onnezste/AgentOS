@@ -1,0 +1,12 @@
+[capability]
+id = "agent.web_research"
+kind = "worker"
+version = "0.1.0"
+risk_level = "low"
+entrypoint = "workers/web_research_agent/main.py"
+
+[permissions]
+filesystem = ["state/**"]
+network = true
+shell = false
+models = []

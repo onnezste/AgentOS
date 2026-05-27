@@ -1,0 +1,29 @@
+[runtime]
+data_dir = "state"
+python_bin = "python3"
+poll_interval_secs = 2
+
+[paths]
+capabilities_dir = "capabilities/installed"
+experiments_dir = "state/experiments"
+configs_dir = "configs"
+
+[tools]
+shell_allowlist = ["cargo", "python3", "pytest", "git"]
+
+[autonomous]
+enabled = true
+audit_on_start = true
+audit_interval_secs = 1800
+web_search_enabled = true
+use_model_for_analysis = true
+use_model_for_patches = true
+github_search_enabled = true
+auto_rollback_on_verify_fail = true
+max_gaps_per_cycle = 3
+model_provider = "ollama"
+search_queries = [
+  "autonomous AI agent self-improvement runtime",
+  "self-evolving agent architecture 2026",
+  "AI agent capability gap analysis",
+]
