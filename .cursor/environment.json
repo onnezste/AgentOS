@@ -1,0 +1,9 @@
+{
+  "name": "AgentOS Cloud Workspace",
+  "user": "ubuntu",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "install": "rustup default stable && python3 -m pip install --user --break-system-packages -q pytest && cargo fetch"
+}
