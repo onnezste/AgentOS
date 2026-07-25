@@ -139,6 +139,7 @@ Runtime state is stored under `state/` (SQLite DB, PID file, experiments, applie
 2. [MVP implementation plan](docs/superpowers/plans/2026-05-27-self-evolving-agent-runtime-mvp.md)
 3. [Project handoff](docs/project-handoff.md)
 4. [Verification record](docs/mvp-verification.md)
+5. [AI Code Infinite Canvas design](docs/superpowers/specs/2026-07-25-ai-code-infinite-canvas-design.md) (standalone product design; not part of the runtime)
 
 ## Safety Rules
 
